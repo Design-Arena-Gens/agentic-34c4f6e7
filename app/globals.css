@@ -1,0 +1,158 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  background: #0b0b10;
+  color: #0b0b10;
+}
+
+:root {
+  --dark: #0b0b10;
+  --muted: #80839a;
+  --primary: #7c3aed;
+  --accent: #22d3ee;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --bg-busy: radial-gradient(1200px 800px at 20% 10%, #2b2d40, #12121a 60%);
+  --bg-calm: radial-gradient(1200px 800px at 50% 0%, #e8f7ff, #f7f7ff 60%);
+}
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.stage {
+  width: min(100vw, 540px);
+  aspect-ratio: 9/16; /* Instagram Reel */
+  background: var(--bg-busy);
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+}
+
+/* Timeline control via root class */
+.stage.playing .scene-busy,
+.stage:not(.playing) .overlay-play { display: block; }
+
+.overlay-play {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 50;
+  background: linear-gradient(180deg, rgba(10,11,18,0.7), rgba(10,11,18,0.8));
+}
+.play-button {
+  background: white; color: #111; border: none; font-weight: 700; letter-spacing: .3px;
+  padding: 14px 18px; border-radius: 999px; cursor: pointer; font-size: 16px;
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.play-button .dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 6px rgba(34,197,94,.25); }
+
+.scene-busy, .scene-calm { position: absolute; inset: 0; }
+
+/* Worker character */
+.worker {
+  position: absolute; left: 8%; bottom: 10%; width: 44%; height: 54%; z-index: 2;
+  display: grid; align-content: end;
+}
+.worker .avatar {
+  width: 86%; aspect-ratio: 3/4; margin-left: 8%; border-radius: 20px;
+  background: linear-gradient(180deg, #3b3d54, #23253a);
+  box-shadow: inset 0 10px 30px rgba(255,255,255,0.06), 0 20px 50px rgba(0,0,0,0.4);
+  position: relative; overflow: hidden;
+}
+.face { position: absolute; left: 50%; top: 35%; transform: translate(-50%, -50%); width: 56%; height: 40%; }
+.face .head { background: #f7d7c6; width: 100%; height: 100%; border-radius: 40% 40% 44% 44% / 48% 48% 52% 52%; box-shadow: 0 6px 0 rgba(0,0,0,.08) inset; }
+.face .eyes { position: absolute; top: 46%; left: 50%; width: 64%; height: 10%; transform: translateX(-50%); display: flex; justify-content: space-between; }
+.eye { width: 16%; height: 100%; background: #1d2030; border-radius: 999px; }
+.mouth { position: absolute; left: 50%; top: 68%; width: 40%; height: 8%; transform: translateX(-50%); background: #1d2030; border-radius: 50px; }
+.mouth.stressed { border-radius: 4px; height: 10%; }
+.mouth.smile { height: 40%; width: 44%; border-radius: 0 0 50px 50px; background: radial-gradient(60% 100% at 50% 0%, #1d2030 60%, transparent 61%), #1d2030; clip-path: ellipse(60% 70% at 50% 0%); top: 66%; }
+.hair { position: absolute; top: -8%; left: 50%; transform: translateX(-50%); width: 120%; height: 55%; background: #1f2033; border-radius: 50% 50% 36% 36% / 60% 60% 40% 40%; box-shadow: 0 20px 0 #1f2033 inset; }
+
+/* Table and tools */
+.table { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(180deg, #1c1f2c, #0f111a); box-shadow: 0 -2px 0 rgba(255,255,255,.04) inset; z-index: 1; }
+.tools { position: absolute; left: 54%; bottom: 12%; width: 44%; height: 30%; display: grid; place-items: center; }
+
+/* Phone */
+.phone { position: relative; width: 52%; aspect-ratio: 9/19; border-radius: 26px; background: #0e0f17; box-shadow: 0 10px 30px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,255,255,.08); overflow: hidden; }
+.screen { position: absolute; inset: 10px; border-radius: 18px; background: #121422; overflow: hidden; }
+
+/* Notifications */
+.notif { position: absolute; right: 8%; top: 10%; background: rgba(255,255,255,.06); backdrop-filter: blur(6px); color: #eaeaf6; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); opacity: 0; transform: translateY(-10px); }
+.notif.red { border-color: rgba(239,68,68,.4); color: #fecaca; }
+.notif.green { border-color: rgba(34,197,94,.4); color: #bbf7d0; }
+
+/* Busy animations */
+@keyframes buzz { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(2deg); } 40% { transform: rotate(-2deg); } 60% { transform: rotate(2deg); } 80% { transform: rotate(-2deg); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes popIn { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes flash { 0%, 100% { opacity: .2; } 50% { opacity: .6; } }
+
+.ringing .phone { animation: buzz .18s linear 0s 6, bob 1.8s ease-in-out 0s 2; }
+
+/* Calm scene styles */
+.scene-calm { background: var(--bg-calm); opacity: 0; pointer-events: none; }
+.scene-calm .phone { background: #0b0c12; box-shadow: 0 8px 20px rgba(0,0,0,.25), inset 0 0 0 2px rgba(255,255,255,.08); }
+.scene-calm .screen { background: white; }
+.calm-ui { position: absolute; inset: 10px; border-radius: 18px; padding: 18px; color: #0b0b10; font-weight: 700; }
+.url { font-size: 14px; color: #6b7280; margin-bottom: 10px; }
+.book-card { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; }
+.book-title { font-size: 16px; margin-bottom: 8px; }
+.btn-primary { margin-top: 10px; display: inline-block; background: #111827; color: white; padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 14px; }
+
+.badge { position: absolute; left: 50%; transform: translateX(-50%); bottom: 8%; background: #16a34a; color: white; padding: 10px 14px; border-radius: 999px; font-weight: 800; box-shadow: 0 10px 20px rgba(22,163,74,.3); opacity: 0; }
+
+/* Text overlays */
+.text-line { position: absolute; left: 6%; right: 6%; top: 6%; color: white; font-weight: 800; letter-spacing: .3px; line-height: 1.2; opacity: 0; }
+.text-line.small { top: 82%; font-size: 14px; color: #c7c9de; }
+
+/* Timeline (20s) */
+/* 0-12s Busy, 12-20s Calm */
+.stage.playing .scene-busy { animation: busyOut 12s forwards; }
+@keyframes busyOut { 0% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; }
+}
+.stage.playing .scene-calm { animation: calmIn 12s forwards; }
+@keyframes calmIn { 0% { opacity: 0; } 1% { opacity: 0; } 100% { opacity: 1; } }
+
+/* On timeline: text & elements */
+.stage.playing .t1 { animation: popIn .6s ease .4s forwards; font-size: 22px; }
+.stage.playing .t2 { animation: popIn .6s ease 2.2s forwards; font-size: 22px; top: 12%; }
+.stage.playing .t3 { animation: popIn .6s ease 4.2s forwards; font-size: 22px; top: 18%; }
+.stage.playing .t4 { animation: popIn .6s ease 12.4s forwards; color: #0b0b10; }
+.stage.playing .t5 { animation: popIn .6s ease 14.4s forwards; color: #0b0b10; }
+
+/* Notifications timing */
+.stage.playing .n1 { animation: popIn .35s ease .9s forwards; }
+.stage.playing .n2 { animation: popIn .35s ease 1.5s forwards; }
+.stage.playing .n3 { animation: popIn .35s ease 2.1s forwards; }
+.stage.playing .n4 { animation: popIn .35s ease 2.7s forwards; }
+.stage.playing .n5 { animation: popIn .35s ease 3.3s forwards; }
+.stage.playing .n6 { animation: popIn .35s ease 3.9s forwards; }
+
+/* Ring indicator */
+.ring-dot { position: absolute; top: 6%; right: 6%; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 8px rgba(239,68,68,.15); opacity: 0; }
+.stage.playing .ring-dot { animation: flash .8s ease-in-out .6s 12 alternate forwards; }
+
+/* Mouth swap timing */
+.mouth.smile { opacity: 0; }
+.stage.playing .mouth.stressed { animation: fadeOut .2s linear 12.3s forwards; }
+.stage.playing .mouth.smile { animation: fadeIn .2s linear 12.6s forwards; }
+@keyframes fadeOut { to { opacity: 0; } }
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* Calm badges */
+.stage.playing .badge { animation: popIn .5s ease 15.2s forwards; }
+
+/* Calm scene phone float */
+.scene-calm .phone { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -56%); width: 48%; }
+
+/* Busy scene placements */
+.scene-busy .phone { position: absolute; right: 6%; bottom: 16%; }
+
+/* Logo watermark */
+.watermark { position: absolute; right: 10px; bottom: 10px; color: rgba(255,255,255,.7); font-size: 12px; font-weight: 700; letter-spacing: .2px; }
+
+/* Scene backdrop overlays */
+.noise { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,.02), rgba(255,255,255,.02) 1px, transparent 1px, transparent 2px); opacity: .1; mix-blend-mode: overlay; pointer-events: none; }
